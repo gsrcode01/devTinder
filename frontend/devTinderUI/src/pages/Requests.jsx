@@ -9,39 +9,27 @@ import {
   UserCheck,
   Check,
   X,
-  Code2,
   Sparkles,
   Inbox,
-  ChevronRight,
-  Flame,
   CheckCircle2,
-  MapPin,
 } from "lucide-react";
 
 const Requests = () => {
   const requests = useSelector((store) => store.requests);
-  const user = useSelector((store) => store.user);
   const dispatch = useDispatch();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [toastMessage, setToastMessage] = useState("");
 
-  const fetchRequests = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get("/user/requests/received");
-      dispatch(addRequests(res.data?.data || []));
-    } catch (err) {
-      console.error("Error fetching requests:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    if (user && requests === null) {
-      fetchRequests();
-    }
-  }, [user, requests]);
+    const controller = new AbortController();
+    api.get("/user/requests/received", { signal: controller.signal })
+      .then(({ data }) => dispatch(addRequests(data.data)))
+      .catch(() => { if (!controller.signal.aborted) setLoadError(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [dispatch, attempt]);
 
   const handleReview = async (status, requestId) => {
     try {
@@ -54,7 +42,7 @@ const Requests = () => {
       );
       setTimeout(() => setToastMessage(""), 3500);
     } catch (err) {
-      console.error("Error reviewing request:", err);
+      setToastMessage(err.response?.data?.message || "Could not review this request. Try again.");
     }
   };
 
@@ -79,7 +67,13 @@ const Requests = () => {
         <Sidebar />
 
         {/* Center Content - Scrolls internally */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto h-full max-w-5xl">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto h-full max-w-5xl">\n          {loadError && <p role="alert" className="mb-4">Could not load requests.{" "}
+            <button type="button" className="underline" onClick={() => {
+              setLoadError(false);
+              setLoading(true);
+              setAttempt((value) => value + 1);
+            }}>Try again</button>
+          </p>}
           {/* Header */}
           <div className="flex items-center justify-between gap-4 mb-8">
             <div>
@@ -213,3 +207,4 @@ const Requests = () => {
 };
 
 export default Requests;
+\n\n\n

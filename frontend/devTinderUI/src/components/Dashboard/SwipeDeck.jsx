@@ -1,41 +1,30 @@
-import { useState, useEffect } from "react";
-import { CheckCircle2, MapPin, Briefcase, X, Heart, RotateCcw, Sparkles, Flame, Loader2, Info } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { CheckCircle2, MapPin, Briefcase, X, Heart, ExternalLink, RotateCcw, Sparkles, Flame, Loader2, Info } from "lucide-react";
 import DeveloperDetailModal from "../common/DeveloperDetailModal";
 
-const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+const SwipeDeck = ({ profiles = [], onAction, onBlocked, onLoadMore, onRefresh, loading, error }) => {
+  const actionPending = useRef(false);
   const [swipeDirection, setSwipeDirection] = useState(null);
   const [selectedDeveloper, setSelectedDeveloper] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  // When profiles array is updated or resets, keep currentIndex in bounds
   useEffect(() => {
-    if (currentIndex >= profiles.length && profiles.length > 0) {
-      setCurrentIndex(0);
-    }
-  }, [profiles.length, currentIndex]);
+    if (profiles.length <= 5) onLoadMore?.();
+  }, [profiles.length, onLoadMore]);
 
-  // When remaining cards are 5 or fewer, trigger background prefetching of the next page
-  useEffect(() => {
-    const remaining = profiles.length - currentIndex;
-    if (remaining <= 5 && onLoadMore) {
-      onLoadMore();
-    }
-  }, [currentIndex, profiles.length, onLoadMore]);
+  const currentProfile = profiles[0] || null;
 
-  const currentProfile = profiles[currentIndex] || null;
-
-  const handleSwipe = (direction) => {
-    if (!currentProfile) return;
+  const handleSwipe = async (direction) => {
+    if (!currentProfile || actionPending.current) return;
+    actionPending.current = true;
     setSwipeDirection(direction);
-
-    setTimeout(() => {
-      if (onAction) {
-        onAction(direction === "like" ? "interested" : "ignored", currentProfile._id);
-      }
-      setCurrentIndex((prev) => prev + 1);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 280));
+      await onAction?.(direction === "like" ? "interested" : "ignored", currentProfile._id);
+    } finally {
+      actionPending.current = false;
       setSwipeDirection(null);
-    }, 280);
+    }
   };
 
   const handleOpenDetail = (e) => {
@@ -49,18 +38,18 @@ const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) 
   // Keyboard navigation ← and →
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (modalOpen) return;
+      if (modalOpen || e.defaultPrevented || e.repeat || e.target.closest?.("input, textarea, select, button, a, [contenteditable]")) return;
       if (e.key === "ArrowLeft") {
         handleSwipe("pass");
       } else if (e.key === "ArrowRight") {
-        handleSwipe("like");
+        if (!currentProfile?.githubUrl) handleSwipe("like");
       } else if (e.key === "ArrowUp" || e.key === "Enter") {
         handleOpenDetail();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentProfile, modalOpen]);
+  });
 
   if (!currentProfile) {
     return (
@@ -75,13 +64,12 @@ const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) 
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-500/20 to-purple-600/20 border border-rose-500/30 flex items-center justify-center mb-4 shadow-xl">
               <Flame className="w-8 h-8 text-rose-500" />
             </div>
-            <h3 className="text-xl font-bold text-white tracking-tight">You've swiped all candidates!</h3>
+            <h3 className="text-xl font-bold text-white tracking-tight">{error ? "Discovery unavailable" : "No matching profiles"}</h3>
             <p className="text-xs text-slate-400 mt-1.5 max-w-sm leading-relaxed">
-              You've explored all active profiles matching your filters. Click below to refresh and load fresh candidates.
+              {error || "Refresh the feed or change your filters."}
             </p>
             <button
               onClick={() => {
-                setCurrentIndex(0);
                 if (onRefresh) onRefresh();
               }}
               className="mt-6 px-6 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 text-white text-xs font-bold shadow-lg shadow-rose-500/30 hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
@@ -94,7 +82,7 @@ const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) 
     );
   }
 
-  const { firstName, lastName, photourl, age, gender, about, skills } = currentProfile;
+  const { firstName, lastName, photourl, age, gender, about, skills, githubUrl, location, company } = currentProfile;
 
   const effectivePhoto =
     photourl && !photourl.includes("brave.com") && !photourl.includes("placeholder")
@@ -103,7 +91,7 @@ const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) 
       ? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700"
       : "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=700";
 
-  const developerRole =
+  const developerRole = githubUrl ? "Public GitHub profile" :
     skills && skills.length > 0
       ? `${skills[0]} Developer`
       : "Fullstack Engineer";
@@ -151,15 +139,15 @@ const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) 
               {/* Online status indicator badge */}
               <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-emerald-400 shadow-md">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Active Developer</span>
+                <span>{githubUrl ? "GitHub" : "Active Developer"}</span>
               </div>
 
               {/* Verified Collab badge + Info Trigger */}
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-amber-300 shadow-md">
+                {!githubUrl && <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-amber-300 shadow-md">
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                   <span>Open for Collab</span>
-                </div>
+                </div>}
 
                 <button
                   type="button"
@@ -180,7 +168,7 @@ const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) 
                   {firstName} {lastName || ""}{" "}
                   {age ? <span className="font-normal text-xl text-slate-200 ml-1">{age}</span> : ""}
                 </h2>
-                <CheckCircle2 className="w-5 h-5 text-sky-400 fill-sky-400/20" />
+                {!githubUrl && <CheckCircle2 className="w-5 h-5 text-sky-400 fill-sky-400/20" />}
               </div>
 
               {/* Developer Role */}
@@ -191,21 +179,21 @@ const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) 
               {/* Location & Experience tags */}
               <div className="flex items-center gap-4 text-xs text-slate-400 mt-1.5 font-medium">
                 <span className="flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-rose-400" /> Bengaluru, IN
+                  <MapPin className="w-3.5 h-3.5 text-rose-400" /> {githubUrl ? location || "Location not listed" : "Bengaluru, IN"}
                 </span>
                 <span className="flex items-center gap-1">
-                  <Briefcase className="w-3.5 h-3.5 text-amber-400" /> 3+ yrs exp
+                  <Briefcase className="w-3.5 h-3.5 text-amber-400" /> {githubUrl ? company || "Company not listed" : "3+ yrs exp"}
                 </span>
               </div>
 
               {/* About snippet */}
               <p className="text-xs text-slate-300 mt-2.5 line-clamp-2 leading-relaxed font-normal">
-                {about || "Fullstack developer passionate about building high-performance modern web apps."}
+                {about || (githubUrl ? "No GitHub bio provided." : "Fullstack developer passionate about building high-performance modern web apps.")}
               </p>
 
               {/* Skills Chips */}
               <div className="flex flex-wrap gap-1.5 mt-3.5">
-                {(skills && skills.length > 0 ? skills : ["React", "Node.js", "TypeScript"]).map(
+                {(skills && skills.length > 0 ? skills : githubUrl ? [] : ["React", "Node.js", "TypeScript"]).map(
                   (skill, idx) => (
                     <span
                       key={idx}
@@ -241,14 +229,17 @@ const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) 
           <Sparkles className="w-5 h-5 fill-amber-400/20" />
         </button>
 
-        {/* Interested / Like Button */}
-        <button
+        {githubUrl ? (
+          <a href={githubUrl} target="_blank" rel="noreferrer" className="w-14 h-14 rounded-full bg-gradient-to-tr from-rose-500 to-purple-600 text-white flex items-center justify-center" aria-label="Open GitHub profile">
+            <ExternalLink className="w-6 h-6" />
+          </a>
+        ) : <button
           onClick={() => handleSwipe("like")}
           className="w-14 h-14 rounded-full bg-gradient-to-tr from-rose-500 to-purple-600 text-white hover:scale-110 active:scale-95 transition-all duration-200 flex items-center justify-center shadow-xl shadow-rose-500/30 cursor-pointer"
           title="Interested (Right Arrow →)"
         >
           <Heart className="w-6 h-6 fill-white" />
-        </button>
+        </button>}
       </div>
 
       {/* Full Developer Profile Modal */}
@@ -256,7 +247,7 @@ const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) 
         developer={selectedDeveloper}
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        onAction={(status) => {
+        onBlocked={onBlocked}\n        onAction={(status) => {
           handleSwipe(status === "interested" ? "like" : "pass");
           setModalOpen(false);
         }}
@@ -266,3 +257,4 @@ const SwipeDeck = ({ profiles = [], onAction, onLoadMore, onRefresh, loading }) 
 };
 
 export default SwipeDeck;
+\n\n\n

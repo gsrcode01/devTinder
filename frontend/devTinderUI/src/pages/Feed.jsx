@@ -1,118 +1,99 @@
-import { useEffect, useState, useCallback } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { useSelector } from "react-redux";
 import api from "../utils/api";
-import { addFeed, appendFeed, removeUserFromFeed } from "../utils/feedSlice";
 import TopHeader from "../components/Dashboard/TopHeader";
 import Sidebar from "../components/Dashboard/Sidebar";
 import FiltersPanel from "../components/Dashboard/FiltersPanel";
 import SwipeDeck from "../components/Dashboard/SwipeDeck";
 import ActivityPanel from "../components/Dashboard/ActivityPanel";
-import { Sparkles, Users, MessageSquare, CheckCircle2 } from "lucide-react";
+import { MessageSquare, CheckCircle2 } from "lucide-react";
 
 const Feed = () => {
-  const feed = useSelector((store) => store.feed);
+  const [source, setSource] = useState("members");
+  return <DiscoveryFeed key={source} source={source} setSource={setSource} />;
+};
+
+const DiscoveryFeed = ({ source, setSource }) => {
   const user = useSelector((store) => store.user);
-  const dispatch = useDispatch();
-  const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
+  const request = useRef(null);
+  const [feed, setFeed] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);\n  const [cursor, setCursor] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [toastMessage, setToastMessage] = useState("");
 
-  const getFeed = async (pageNum = 1, isInitial = false) => {
-    try {
-      setLoading(true);
-      const res = await api.get(`/feed?page=${pageNum}&limit=30`);
-      const dbUsers = res.data?.data || [];
+  const [filters, setFilters] = useState({ role: "", skills: [] });
+  const skillQuery = filters.skills.join(",");
+  const queryKey = JSON.stringify([source, searchQuery, filters.role, skillQuery]);
+  const [loadedQuery, setLoadedQuery] = useState(null);
+  const showingCurrentQuery = loadedQuery === queryKey;
 
-      if (pageNum === 1) {
-        dispatch(addFeed(dbUsers));
-        setPage(1);
-        setHasMore(dbUsers.length > 0);
-      } else {
-        if (dbUsers.length > 0) {
-          dispatch(appendFeed(dbUsers));
-          setPage(pageNum);
-        } else {
-          setHasMore(false);
-        }
+  const getFeed = useCallback(async (pageNum = 1, nextCursor = null) => {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setLoading(true);
+    setError("");
+    try {
+      const endpoint = source === "github" ? "/feed/github" : "/feed";
+      const { data } = await api.get(endpoint, {
+        params: source === "github"
+          ? { page: pageNum }
+          : { cursor: nextCursor || undefined, search: searchQuery, role: filters.role, skills: skillQuery, limit: 30 },
+        signal: controller.signal,
+      });
+      setFeed((current) => {
+        if (pageNum === 1 && !nextCursor) return data.data;
+        const existingIds = new Set(current.map((profile) => profile._id));
+        return [...current, ...data.data.filter((profile) => !existingIds.has(profile._id))];
+      });
+      setPage(pageNum);
+      setCursor(data.nextCursor ?? null);\n      setHasMore(source === "github" ? data.hasMore : Boolean(data.nextCursor));
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setError(err.response?.data?.message || "Could not load developers. Try again.");
       }
-    } catch (err) {
-      console.error("Error fetching feed from database:", err);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) {
+        request.current = null;
+        setLoadedQuery(queryKey);\n        setLoading(false);
+      }
     }
-  };
-
-  const loadMoreFeed = useCallback(() => {
-    if (!loading && hasMore) {
-      getFeed(page + 1);
-    }
-  }, [loading, hasMore, page]);
-
-  const handleAction = async (status, toUserId) => {
-    try {
-      await api.post(`/request/send/${status}/${toUserId}`, {});
-    } catch (err) {
-      console.error("Error sending connection request:", err);
-    }
-    dispatch(removeUserFromFeed(toUserId));
-    setToastMessage(
-      status === "interested"
-        ? "🎉 You sent a connection request!"
-        : "Candidate skipped"
-    );
-    setTimeout(() => setToastMessage(""), 3000);
-  };
+  }, [source, searchQuery, filters.role, skillQuery, queryKey]);
 
   useEffect(() => {
-    if (user && (!feed || feed.length === 0)) {
-      getFeed(1, true);
+    const timer = user?._id && setTimeout(() => getFeed(), source === "members" ? 200 : 0);
+    return () => {
+      clearTimeout(timer);\n      request.current?.abort();
+      request.current = null;
+    };
+  }, [user?._id, getFeed, source]);
+
+  const loadMoreFeed = useCallback(() => {
+    if (showingCurrentQuery && !loading && hasMore && !error) getFeed(page + 1, cursor);
+  }, [showingCurrentQuery, loading, hasMore, error, page, cursor, getFeed]);
+
+  const handleAction = async (status, toUserId) => {
+    if (source === "members") {
+      try {
+        await api.post(`/request/send/${status}/${toUserId}`, {});
+      } catch (err) {
+        if (err.response?.status === 409) {
+          setFeed((current) => current.filter((profile) => profile._id !== toUserId));
+          setToastMessage("You already have an interaction with this member.");
+        } else {
+          setToastMessage("Could not save your action. Try again.");
+        }
+        setTimeout(() => setToastMessage(""), 3000);
+        return;
+      }
     }
-  }, [user]);
-
-  const [filters, setFilters] = useState({
-    lookingFor: "Collaboration",
-    role: "All Roles",
-    skills: [],
-    location: "Any Location",
-    distance: 100,
-    onlineNow: false,
-    hasPhoto: true,
-    openToOpps: false,
-  });
-
-  // Filter feed by search query, skills, role, and location in real-time
-  const activeProfiles = (feed || []).filter((profile) => {
-    // 1. Search Bar Query (Skills, Names, Roles)
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase().trim();
-      const fullName = `${profile.firstName} ${profile.lastName || ""}`.toLowerCase();
-      const skillsMatch = (profile.skills || []).some((s) => s.toLowerCase().includes(query));
-      const roleMatch = (profile.about || "").toLowerCase().includes(query);
-      if (!fullName.includes(query) && !skillsMatch && !roleMatch) return false;
-    }
-
-    // 2. Role Filter
-    if (filters.role && filters.role !== "All Roles") {
-      const roleTerm = filters.role.toLowerCase();
-      const aboutMatch = (profile.about || "").toLowerCase().includes(roleTerm);
-      const skillsMatch = (profile.skills || []).some((s) => s.toLowerCase().includes(roleTerm));
-      if (!aboutMatch && !skillsMatch) return false;
-    }
-
-    // 3. Skills Filter (if any skills are selected in filter chips)
-    if (filters.skills && filters.skills.length > 0) {
-      const hasSelectedSkill = filters.skills.some((selectedSkill) =>
-        (profile.skills || []).some((userSkill) =>
-          userSkill.toLowerCase().includes(selectedSkill.toLowerCase())
-        )
-      );
-      if (!hasSelectedSkill) return false;
-    }
-
-    return true;
-  });
+    setFeed((current) => current.filter((profile) => profile._id !== toUserId));
+    setToastMessage(status === "interested" ? "Connection request sent" : "Candidate skipped");
+    setTimeout(() => setToastMessage(""), 3000);
+  };
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-[#070913] text-slate-100 selection:bg-rose-500 selection:text-white">
@@ -127,7 +108,7 @@ const Feed = () => {
       )}
 
       {/* Top Header - Always pinned at top */}
-      <TopHeader searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+      <TopHeader searchQuery={searchQuery} setSearchQuery={source === "members" ? setSearchQuery : undefined} />
 
       {/* Main Dashboard Body with 3 Columns */}
       <div className="flex-1 flex overflow-hidden max-w-[1720px] w-full mx-auto">
@@ -176,10 +157,10 @@ const Feed = () => {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <span className="text-rose-400">10,500+ active developers</span> ready to collaborate
+                    <span className="text-rose-400">Developer discovery</span>
                   </h4>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    Live MongoDB feed loaded with diverse engineering talent.
+                    Browse public GitHub profiles from India or connect with DevTinder members.
                   </p>
                 </div>
               </div>
@@ -199,24 +180,44 @@ const Feed = () => {
             </div>
           </div>
 
+          <div className="flex gap-2" role="group" aria-label="Discovery source">
+            <button type="button" onClick={() => setSource("github")} aria-pressed={source === "github"} className="rounded-xl border border-white/15 px-3 py-2 text-xs aria-pressed:bg-rose-500/25">
+              GitHub · India
+            </button>
+            <button type="button" onClick={() => setSource("members")} aria-pressed={source === "members"} className="rounded-xl border border-white/15 px-3 py-2 text-xs aria-pressed:bg-rose-500/25">
+              DevTinder members
+            </button>
+          </div>
+          {showingCurrentQuery && error && feed.length > 0 && (
+            <p role="status" className="text-xs text-slate-300">
+              {error} <button type="button" className="underline" onClick={() => getFeed(page + 1, cursor)}>Retry</button>
+            </p>
+          )}
+
           {/* Main Discover Area: Filters (Left) + 3D Swipe Deck (Right) */}
           <div className="flex flex-col lg:flex-row gap-6 items-start">
             {/* Filters Panel */}
-            <FiltersPanel
+            {source === "members" && <FiltersPanel
               filters={filters}
               setFilters={setFilters}
-              onReset={() => getFeed(1)}
-            />
+              onReset={() => setSearchQuery("")}
+            />}
 
             {/* 3D Stack Swipe Deck with Continuous Infinite Pagination & Detail Modal */}
             <SwipeDeck
-              profiles={activeProfiles}
-              onAction={handleAction}
-              onLoadMore={loadMoreFeed}
+              profiles={showingCurrentQuery ? feed : []}
+              onAction={handleAction}\n              onBlocked={(id) => setFeed((current) => current.filter((member) => member._id !== id))}
+              onLoadMore={source === "members" ? loadMoreFeed : undefined}
               onRefresh={() => getFeed(1)}
-              loading={loading}
+              loading={loading || !showingCurrentQuery}
+              error={error}
             />
           </div>
+          {source === "github" && hasMore && !error && (
+            <button type="button" disabled={loading} onClick={loadMoreFeed} className="self-center rounded-xl border border-white/15 px-4 py-2 text-xs disabled:opacity-50">
+              {loading ? "Loading GitHub profiles…" : "Load more GitHub profiles"}
+            </button>
+          )}
         </main>
 
         {/* 3. Right Sidebar Activity & Top Matches Column - Scrolls internally with proper margins */}
@@ -229,3 +230,4 @@ const Feed = () => {
 };
 
 export default Feed;
+\n\n\n\n\n

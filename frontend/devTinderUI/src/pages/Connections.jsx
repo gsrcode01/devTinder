@@ -8,39 +8,28 @@ import Sidebar from "../components/Dashboard/Sidebar";
 import {
   Users,
   MessageCircle,
-  Code2,
   Sparkles,
   MapPin,
-  Briefcase,
-  ChevronRight,
   Flame,
   Search,
 } from "lucide-react";
 
 const Connections = () => {
   const connections = useSelector((store) => store.connections);
-  const user = useSelector((store) => store.user);
   const dispatch = useDispatch();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const fetchConnections = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get("/user/connections");
-      dispatch(addConnections(res.data?.data || []));
-    } catch (err) {
-      console.error("Error fetching connections:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    if (user && connections === null) {
-      fetchConnections();
-    }
-  }, [user, connections]);
+    const controller = new AbortController();
+    api.get("/user/connections", { signal: controller.signal })
+      .then(({ data }) => dispatch(addConnections(data.data)))
+      .catch(() => { if (!controller.signal.aborted) setLoadError(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [dispatch, attempt]);
 
   const filtered = (connections || []).filter((person) => {
     if (!person) return false;
@@ -61,7 +50,13 @@ const Connections = () => {
         <Sidebar />
 
         {/* Center Content - Scrolls internally */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto h-full max-w-6xl">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto h-full max-w-6xl">\n          {loadError && <p role="alert" className="mb-4">Could not load connections.{" "}
+            <button type="button" className="underline" onClick={() => {
+              setLoadError(false);
+              setLoading(true);
+              setAttempt((value) => value + 1);
+            }}>Try again</button>
+          </p>}
           {/* Header Row */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
@@ -212,3 +207,4 @@ const Connections = () => {
 };
 
 export default Connections;
+\n\n\n

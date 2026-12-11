@@ -1,4 +1,3 @@
-import React from "react";
 
 const DevTinderLogo = ({
   width = 240,
@@ -364,3 +363,4 @@ const DevTinderLogo = ({
 };
 
 export default DevTinderLogo;
+\n\n

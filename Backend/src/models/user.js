@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema(
@@ -48,16 +47,16 @@ const userSchema = new mongoose.Schema(
       type: [String],
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+    toJSON: {
+      transform(_document, result) {
+        delete result.password;
+        return result;
+      },
+    },
+  },
 );
-
-userSchema.methods.getJWT = async function () {
-  const user = this;
-  const token = jwt.sign({ _id: user._id }, "devTinder@159", {
-    expiresIn: "7d",
-  });
-  return token;
-};
 
 userSchema.methods.validatePassword = async function (passwordInputByUser) {
   const user = this;
@@ -71,3 +70,4 @@ userSchema.methods.validatePassword = async function (passwordInputByUser) {
 };
 
 module.exports = mongoose.model("User", userSchema);
+\n\n

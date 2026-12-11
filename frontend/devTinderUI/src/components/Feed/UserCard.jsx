@@ -1,9 +1,9 @@
-import { Heart, X, CheckCircle2, MapPin, Briefcase, Flame, Sparkles } from "lucide-react";
+import { CheckCircle2, MapPin, Briefcase, Sparkles } from "lucide-react";
 
-const UserCard = ({ user, handleSendRequest }) => {
+const UserCard = ({ user }) => {
   if (!user) return null;
 
-  const { _id, firstName, lastName, photourl, age, gender, about, skills } = user;
+  const { firstName, lastName, photourl, age, gender, about, skills } = user;
 
   const effectivePhoto =
     photourl && !photourl.includes("brave.com")
@@ -101,3 +101,4 @@ const UserCard = ({ user, handleSendRequest }) => {
 };
 
 export default UserCard;
+\n\n\n

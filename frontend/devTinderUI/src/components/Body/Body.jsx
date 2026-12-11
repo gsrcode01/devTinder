@@ -1,72 +1,54 @@
 import { useEffect, useState } from "react";
-import { Outlet, useNavigate, useLocation, Navigate } from "react-router-dom";
+import { Outlet, useLocation, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../../utils/api";
 import { addUser } from "../../utils/userSlice";
 
 const Body = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const location = useLocation();
-  const userData = useSelector((store) => store.user);
-  const [isAuthChecking, setIsAuthChecking] = useState(!userData);
-
-  const fetchUser = async () => {
-    // If user is ALREADY in Redux store, do NOT make the API call again!
-    if (userData) {
-      setIsAuthChecking(false);
-      return;
-    }
-
-    try {
-      const res = await api.get("/profile/view");
-      if (res.data?.data) {
-        dispatch(addUser(res.data.data));
-      } else {
-        if (location.pathname !== "/login") {
-          navigate("/login", { replace: true });
-        }
-      }
-    } catch (err) {
-      // If user is not authenticated and attempts to access protected routes, redirect to /login
-      if (location.pathname !== "/login") {
-        navigate("/login", { replace: true });
-      }
-    } finally {
-      setIsAuthChecking(false);
-    }
-  };
+  const user = useSelector((store) => store.user);
+  const [session, setSession] = useState("checking");
+  const [attempt, setAttempt] = useState(0);
+  const isLogin = location.pathname === "/login";
 
   useEffect(() => {
-    if (!userData) {
-      fetchUser();
-    } else {
-      setIsAuthChecking(false);
-      // If already logged in and user accesses /login, redirect directly to /
-      if (location.pathname === "/login") {
-        navigate("/", { replace: true });
-      }
-    }
-  }, [userData, location.pathname]);
+    if (user) return;
+    const controller = new AbortController();
+    api.get("/profile/view", { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) dispatch(addUser(data.data));
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setSession(error.response?.status === 401 ? "guest" : "error");
+        }
+      });
 
-  // While checking auth on initial launch/refresh, show a minimal smooth spinner for protected routes
-  if (isAuthChecking && location.pathname !== "/login") {
+    return () => controller.abort();
+  }, [user, dispatch, attempt]);
+
+  if (!user && session === "checking") {
+    return <p role="status" className="p-8">Checking your session…</p>;
+  }
+  if (!user && session === "error") {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#070913] text-slate-100">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-pink-500/30 border-t-pink-500 rounded-full animate-spin"></div>
-          <span className="text-xs font-mono text-slate-400">Verifying authentication...</span>
-        </div>
+      <div className="p-8">
+        <p role="alert">Could not check your session.</p>
+        <button type="button" onClick={() => {
+          setSession("checking");
+          setAttempt((value) => value + 1);
+        }}>Try again</button>
       </div>
     );
   }
-
-  // Strict route guard: If auth verification is done and user is not logged in, block all routes and redirect to /login
-  if (!isAuthChecking && !userData && location.pathname !== "/login") {
-    return <Navigate to="/login" replace />;
+  if (!user && !isLogin) {
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
-
-  return (
+  if (user && isLogin) {
+    return <Navigate to={location.state?.from || "/"} replace />;
+  }
+\n  return (
     <div className="flex flex-col min-h-screen bg-[#070913] text-slate-100 relative overflow-x-hidden selection:bg-rose-500 selection:text-white">
       {/* Ambient background glow effects */}
       <div className="fixed top-0 left-1/4 w-96 h-96 bg-rose-600/10 rounded-full blur-[120px] pointer-events-none"></div>
@@ -80,4 +62,4 @@ const Body = () => {
   );
 };
 
-export default Body;
+export default Body;\n\n

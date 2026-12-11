@@ -1,8 +1,9 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+      "source": "/api/:path*",
+      "destination": "https://devtinder-backend-k3hj.onrender.com/:path*"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
-}
+}\n\n

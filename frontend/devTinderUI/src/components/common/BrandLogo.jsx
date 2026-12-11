@@ -1,4 +1,3 @@
-import React from "react";
 import DevTinderLogo from "./DevTinderLogo";
 
 const BrandLogo = ({
@@ -29,3 +28,4 @@ const BrandLogo = ({
 };
 
 export default BrandLogo;
+\n\n
