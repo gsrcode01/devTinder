@@ -39,4 +39,4 @@ export default function FiltersPanel({ filters, setFilters, onReset }) {
       </div>
     </section>
   );
-}\n\n
+}

@@ -51,4 +51,4 @@ export default function MemberSafety({ memberId, messageId, onBlocked }) {
       {feedback && <p role="status">{feedback}</p>}
     </div>
   );
-}\n\n
+}

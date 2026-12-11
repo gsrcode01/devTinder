@@ -6,4 +6,4 @@ const schema = new mongoose.Schema({
     expiresAt: { type: Date, required: true, expires: 0 },
 });
 
-module.exports = mongoose.model("Session", schema);\n\n
+module.exports = mongoose.model("Session", schema);

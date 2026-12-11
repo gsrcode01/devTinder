@@ -8,4 +8,4 @@ const reducers = combineReducers({ user, feed, connections, requests });
 
 export default configureStore({
   reducer: (state, action) => reducers(removeUser.match(action) ? undefined : state, action),
-});\n\n
+});

@@ -1,7 +1,8 @@
 const express = require("express");
 const requestsRouter = express.Router();
 const ConnectionRequest = require("../models/connectionRequest");
-const User = require("../models/user");\nconst pairKey = require("../models/pairKey");
+const User = require("../models/user");
+const pairKey = require("../models/pairKey");
 const { userAuth } = require("../middlewares/auth");
 
 requestsRouter.post(
@@ -83,5 +84,3 @@ requestsRouter.post(
 );
 
 module.exports = requestsRouter;
-
-\n\n\n

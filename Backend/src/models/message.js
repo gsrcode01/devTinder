@@ -10,4 +10,4 @@ const schema = new mongoose.Schema({
 schema.index({ relationshipId: 1, _id: -1 });
 schema.index({ relationshipId: 1, senderId: 1, clientMessageId: 1 }, { unique: true });
 
-module.exports = mongoose.model("Message", schema);\n\n
+module.exports = mongoose.model("Message", schema);

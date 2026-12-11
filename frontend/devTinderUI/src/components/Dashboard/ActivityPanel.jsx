@@ -261,4 +261,3 @@ const ActivityPanel = () => {
 };
 
 export default ActivityPanel;
-\n\n

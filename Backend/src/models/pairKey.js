@@ -1,1 +1,1 @@
-module.exports = (first, second) => [String(first), String(second)].sort().join(":");\n\n
+module.exports = (first, second) => [String(first), String(second)].sort().join(":");

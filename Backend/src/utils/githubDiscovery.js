@@ -120,4 +120,4 @@ function getIndiaDevelopers(page) {
     return pendingPages.get(page);
 }
 
-module.exports = { getIndiaDevelopers };\n
+module.exports = { getIndiaDevelopers };

@@ -28,4 +28,3 @@ const BrandLogo = ({
 };
 
 export default BrandLogo;
-\n\n

@@ -1,4 +1,5 @@
-import MemberSafety from "./MemberSafety";\nimport { useEffect } from "react";
+import MemberSafety from "./MemberSafety";
+import { useEffect } from "react";
 import {
   X,
   Heart,
@@ -270,4 +271,3 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction, onBlocked 
 };
 
 export default DeveloperDetailModal;
-\n\n\n\n

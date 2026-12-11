@@ -164,7 +164,8 @@ async function seed10kUsers() {
 
     const finalCount = await User.countDocuments();
     const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-    console.log(`\n🎉 Successfully completed in ${duration}s!`);
+    console.log(`
+🎉 Successfully completed in ${duration}s!`);
     console.log(`📊 TOTAL ACTIVE DEVELOPERS IN DATABASE: ${finalCount}`);
     process.exit(0);
   } catch (err) {

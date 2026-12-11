@@ -278,4 +278,3 @@ const EditProfile = ({ user }) => {
 };
 
 export default EditProfile;
-\n\n\n

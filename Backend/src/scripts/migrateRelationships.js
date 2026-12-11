@@ -42,4 +42,4 @@ if (!process.argv.includes("--apply")) {
         console.error("Relationship migration failed. Verify database access and rerun with the API stopped.");
         process.exitCode = 1;
     }).finally(() => mongoose.disconnect());
-}\n\n
+}

@@ -101,4 +101,3 @@ const UserCard = ({ user }) => {
 };
 
 export default UserCard;
-\n\n\n

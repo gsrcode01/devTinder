@@ -6,4 +6,4 @@ const connectDB = async () => {
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
 };
 
-module.exports = connectDB;\n
+module.exports = connectDB;
