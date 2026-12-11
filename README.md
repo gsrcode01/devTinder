@@ -134,7 +134,7 @@ The default discovery source shows public profiles from GitHub user search for I
 
 ## Session and database rollout
 
-Set **MONGODB_URI** and a fresh random **JWT_SECRET** (at least 32 bytes) in the backend environment. Set **CLIENT_URL** to the exact HTTPS frontend origin in production. Vercel routes browser requests through **/api** to Render so the HttpOnly, Secure, SameSite=Lax cookie stays first-party. If the Render service address changes, update the API rewrite in **frontend/devTinderUI/vercel.json**. Keep **VITE_BASE_URL** unset for this production setup.
+Set **MONGODB_URI** and a fresh random **JWT_SECRET** (at least 32 bytes) in the backend environment. Set **CLIENT_URL** to the exact HTTPS frontend origin in production. Vercel routes browser requests through **/api** to Render so the HttpOnly, Secure, SameSite=Lax cookie stays first-party. If the Render service address changes, update the API rewrite in **frontend/devTinderUI/vercel.json**. **VITE_BASE_URL** only overrides the API address in local development.
 
 For local development, set these variables in the backend terminal or in an ignored **Backend/.env** and run **node --env-file=.env src/app.js** from **Backend**. The API defaults to port 3000 and the Vite dev server defaults to 5173. A different local frontend origin requires **CLIENT_URL**. **GITHUB_TOKEN** is optional and belongs in the backend environment.
 
