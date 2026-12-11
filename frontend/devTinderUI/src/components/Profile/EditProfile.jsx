@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import api from "../../utils/api";
@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   Sparkles,
-  Image,
   Code2,
   Settings,
   ChevronRight,
@@ -40,17 +39,6 @@ const EditProfile = ({ user }) => {
   const [toast, setToast] = useState("");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      setFirstName(user.firstName || "");
-      setLastName(user.lastName || "");
-      setPhotourl(user.photourl || "");
-      setAge(user.age || "");
-      setGender(user.gender || "female");
-      setAbout(user.about || "");
-      setSkills(user.skills ? user.skills.join(", ") : "");
-    }
-  }, [user]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -290,3 +278,4 @@ const EditProfile = ({ user }) => {
 };
 
 export default EditProfile;
+\n\n\n

@@ -1,4 +1,3 @@
-import React from "react";
 
 const DevTinderMark = ({ size = 48, animated = true, className = "" }) => {
   return (
@@ -132,3 +131,4 @@ const DevTinderMark = ({ size = 48, animated = true, className = "" }) => {
 };
 
 export default DevTinderMark;
+\n\n

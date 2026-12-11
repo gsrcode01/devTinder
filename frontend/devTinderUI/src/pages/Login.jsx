@@ -1,6 +1,5 @@
-import { useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
 import api from "../utils/api";
 import { addUser } from "../utils/userSlice";
 import { Lock, Mail, User, Eye, EyeOff, ArrowRight, Sparkles, MapPin, CheckCircle2 } from "lucide-react";
@@ -360,14 +359,6 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
 
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const user = useSelector((store) => store.user);
-
-  useEffect(() => {
-    if (user) {
-      navigate("/");
-    }
-  }, [user, navigate]);
 
   const handleAuth = async (e) => {
     e.preventDefault();
@@ -377,11 +368,7 @@ const Login = () => {
     try {
       if (isLoginForm) {
         const res = await api.post("/login", { emailId, password });
-        if (res.data?.token) {
-          localStorage.setItem("token", res.data.token);
-        }
         dispatch(addUser(res.data?.data));
-        navigate("/");
       } else {
         const res = await api.post("/signup", {
           firstName,
@@ -389,15 +376,11 @@ const Login = () => {
           emailId,
           password,
         });
-        if (res.data?.token) {
-          localStorage.setItem("token", res.data.token);
-        }
         dispatch(addUser(res.data?.data));
-        navigate("/profile");
       }
     } catch (err) {
       setError(
-        err.response?.data ||
+        typeof err.response?.data === "string" ? err.response.data :
         err.response?.data?.message ||
         err.message ||
         "Authentication failed. Please check credentials."
@@ -610,3 +593,4 @@ const Login = () => {
 };
 
 export default Login;
+\n\n\n\n

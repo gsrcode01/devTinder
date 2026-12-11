@@ -1,25 +1,20 @@
 import axios from "axios";
 import { BASE_URL } from "./constants";
 
-// Centralized Axios instance linked to the Express backend with cookie credentials and auth token
-const api = axios.create({
+import store from "./appStore";\nimport { removeUser } from "./userSlice";\n\nconst api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
+    "X-DevTinder-Request": "1",
   },
+});\n
+api.interceptors.response.use(undefined, (error) => {
+  if (error.response?.status === 401 && store.getState().user &&
+      !["/login", "/signup", "/profile/view"].includes(error.config?.url)) {
+    store.dispatch(removeUser());
+  }
+  return Promise.reject(error);
 });
 
-// Automatically attach JWT token from localStorage if present
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-export default api;
+export default api;\n\n

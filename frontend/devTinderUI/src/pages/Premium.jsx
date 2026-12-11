@@ -1,29 +1,18 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
 import TopHeader from "../components/Dashboard/TopHeader";
 import Sidebar from "../components/Dashboard/Sidebar";
 import {
   Crown,
   Sparkles,
-  Zap,
   Check,
-  Flame,
-  Heart,
-  RotateCcw,
-  Eye,
-  MessageSquare,
   ShieldCheck,
-  CheckCircle2,
 } from "lucide-react";
 
 const Premium = () => {
-  const user = useSelector((store) => store.user);
   const [billingCycle, setBillingCycle] = useState("monthly"); // monthly or yearly
-  const [selectedPlan, setSelectedPlan] = useState("pro");
   const [activeToast, setActiveToast] = useState(false);
 
-  const handleUpgrade = (planName) => {
-    setSelectedPlan(planName);
+  const handleUpgrade = () => {
     setActiveToast(true);
     setTimeout(() => setActiveToast(false), 4000);
   };
@@ -42,7 +31,7 @@ const Premium = () => {
         "Chat with mutual matches",
         "Community forum access",
       ],
-      cta: "Current Plan",
+      cta: "Free plan preview",
       disabled: true,
     },
     {
@@ -60,8 +49,8 @@ const Premium = () => {
         "Incognito browsing mode",
         "No sponsored ads or delays",
       ],
-      cta: "Upgrade to Plus",
-      disabled: false,
+      cta: "Checkout unavailable",
+      disabled: true,
     },
     {
       id: "pro",
@@ -79,8 +68,8 @@ const Premium = () => {
         "Verified Gold Developer Badge",
         "Global Passport to explore any city",
       ],
-      cta: "Get Dev Pro",
-      disabled: false,
+      cta: "Checkout unavailable",
+      disabled: true,
     },
   ];
 
@@ -158,7 +147,6 @@ const Premium = () => {
           {/* Pricing Cards Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
             {plans.map((plan) => {
-              const isSelected = selectedPlan === plan.id;
               return (
                 <div
                   key={plan.id}
@@ -249,3 +237,4 @@ const Premium = () => {
 };
 
 export default Premium;
+\n\n\n\n

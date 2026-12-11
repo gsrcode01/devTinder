@@ -1,34 +1,20 @@
-const jwt = require("jsonwebtoken");
 const User = require("../models/user");
+const Session = require("../models/session");
+const { sessionId } = require("../utils/session");
 
+async function userAuth(req, res, next) {
+    const id = sessionId(req);
+    if (!id) return res.status(401).json({ message: "Sign in to continue." });
 
-
-const userAuth = async (req, res, next) => {
     try {
-        let token = req.cookies?.token;
-        if (!token && req.headers?.authorization) {
-            token = req.headers.authorization.replace("Bearer ", "");
-        }
-        if (!token && req.headers?.token) {
-            token = req.headers.token;
-        }
-
-        if (!token) {
-            return res.status(401).send("Error: Token is not valid or missing!");
-        }
-
-        const decodeObj = await jwt.verify(token, "devTinder@159");
-
-        const { _id } = decodeObj;
-        const user = await User.findById(_id);
-        if (!user) {
-            return res.status(404).send("Error: User not found");
-        }
+        const session = await Session.findOne({ _id: id, expiresAt: { $gt: new Date() } });
+        const user = session && await User.findById(session.userId);
+        if (!user) return res.status(401).json({ message: "Sign in to continue." });
         req.user = user;
         next();
-    } catch (err) {
-        res.status(401).send("Error: " + err.message);
+    } catch {
+        res.status(503).json({ message: "Could not verify your session. Try again." });
     }
-};
+}
 
-module.exports = { userAuth, };
+module.exports = { userAuth };\n\n

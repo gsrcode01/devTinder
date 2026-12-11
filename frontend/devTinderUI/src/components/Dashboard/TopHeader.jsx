@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../../utils/api";
 import { removeUser } from "../../utils/userSlice";
 import { addRequests } from "../../utils/requestSlice";
-import { Search, Bell, ChevronDown, User, Settings, LogOut, Heart, MessageSquare, Sparkles } from "lucide-react";
+import { Search, Bell, ChevronDown, User, Settings, LogOut, Sparkles } from "lucide-react";
 import DevTinderLogo from "../common/DevTinderLogo";
 
 const TopHeader = ({ searchQuery, setSearchQuery }) => {
@@ -37,15 +37,16 @@ const TopHeader = ({ searchQuery, setSearchQuery }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const [logoutError, setLogoutError] = useState("");
+
   const handleLogout = async () => {
+    setLogoutError("");
     try {
       await api.post("/logout", {});
-    } catch (err) {
-      console.error("Logout error:", err);
-    } finally {
-      localStorage.removeItem("token");
       dispatch(removeUser());
-      navigate("/login");
+      navigate("/login", { replace: true });
+    } catch {
+      setLogoutError("Could not sign out. Try again.");
     }
   };
 
@@ -53,7 +54,7 @@ const TopHeader = ({ searchQuery, setSearchQuery }) => {
 
   return (
     <header className="w-full h-[72px] flex-shrink-0 bg-[#090d16]/95 backdrop-blur-2xl border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between z-50 shadow-2xl relative">
-      {/* Left: Brand Logo */}
+      {logoutError && <p role="alert" className="absolute top-full right-4 bg-slate-900 p-3">{logoutError}</p>}
       <div className="flex items-center gap-3">
         <Link to="/" className="flex items-center group cursor-pointer">
           <DevTinderLogo width={165} height={42} animated={false} />
@@ -61,7 +62,7 @@ const TopHeader = ({ searchQuery, setSearchQuery }) => {
       </div>
 
       {/* Center: Search Bar */}
-      <div className="flex-1 max-w-xl mx-4 sm:mx-8 hidden md:block">
+      {setSearchQuery && (<div className="flex-1 max-w-xl mx-4 sm:mx-8 hidden md:block">
         <div className="relative flex items-center">
           <Search className="w-4 h-4 absolute left-4 text-slate-400 pointer-events-none" />
           <input
@@ -75,7 +76,7 @@ const TopHeader = ({ searchQuery, setSearchQuery }) => {
             ⌘ K
           </div>
         </div>
-      </div>
+      </div>)}
 
       {/* Right: Notifications & User Profile */}
       <div className="flex items-center gap-3 sm:gap-4">
@@ -181,3 +182,4 @@ const TopHeader = ({ searchQuery, setSearchQuery }) => {
 };
 
 export default TopHeader;
+\n\n\n\n\n\n

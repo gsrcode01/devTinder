@@ -1,16 +1,11 @@
-import { configureStore } from "@reduxjs/toolkit";
-import userReducer from "./userSlice";
-import feedReducer from "./feedSlice";
-import connectionReducer from "./connectionSlice";
-import requestReducer from "./requestSlice";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
+import user, { removeUser } from "./userSlice";
+import feed from "./feedSlice";
+import connections from "./connectionSlice";
+import requests from "./requestSlice";
 
-const appStore = configureStore({
-  reducer: {
-    user: userReducer,
-    feed: feedReducer,
-    connections: connectionReducer,
-    requests: requestReducer,
-  },
-});
+const reducers = combineReducers({ user, feed, connections, requests });
 
-export default appStore;
+export default configureStore({
+  reducer: (state, action) => reducers(removeUser.match(action) ? undefined : state, action),
+});\n\n

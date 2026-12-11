@@ -4,9 +4,10 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
+  preview: { proxy: { "/api": { target: "http://localhost:3000", rewrite: (path) => path.slice(4) } } },\n  plugins: [
     react(),
     tailwindcss(),
   ],
 })
 
+\n\n

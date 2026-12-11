@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import MemberSafety from "./MemberSafety";\nimport { useEffect } from "react";
 import {
   X,
   Heart,
@@ -8,13 +8,10 @@ import {
   CheckCircle2,
   ExternalLink,
   Code2,
-  Calendar,
   Globe,
-  Share2,
-  MessageSquare,
 } from "lucide-react";
 
-const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
+const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction, onBlocked }) => {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -42,6 +39,12 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
     gender,
     about,
     skills = [],
+    githubUrl,
+    portfolioUrl,
+    location,
+    company,
+    followers,
+    projects = [],
   } = developer;
 
   const effectivePhoto =
@@ -51,7 +54,7 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
       ? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800"
       : "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800";
 
-  const developerRole =
+  const developerRole = githubUrl ? "Public GitHub profile" :
     skills && skills.length > 0
       ? `${skills[0]} Developer`
       : "Full Stack Engineer";
@@ -97,12 +100,12 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
             <div className="absolute top-4 left-4 flex flex-wrap gap-2">
               <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-emerald-500/40 text-emerald-400 text-xs font-semibold flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                Active Now
+                {githubUrl ? "GitHub" : "Active Now"}
               </span>
-              <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5">
+              {!githubUrl && <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                 Verified Builder
-              </span>
+              </span>}
             </div>
 
             {/* Bottom Title on Image */}
@@ -113,7 +116,7 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
                     {firstName} {lastName || ""}
                   </h2>
                   {age && <span className="text-xl text-slate-300 font-normal">, {age}</span>}
-                  <CheckCircle2 className="w-6 h-6 text-sky-400 fill-sky-400/20" />
+                  {!githubUrl && <CheckCircle2 className="w-6 h-6 text-sky-400 fill-sky-400/20" />}
                 </div>
                 <p className="text-sm font-semibold text-rose-400 mt-0.5">{developerRole}</p>
               </div>
@@ -130,7 +133,7 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase font-mono block">Location</span>
-                  <span className="text-xs font-bold text-white">Bengaluru, IN</span>
+                  <span className="text-xs font-bold text-white">{githubUrl ? location || "Not listed" : "Bengaluru, IN"}</span>
                 </div>
               </div>
 
@@ -139,8 +142,8 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
                   <Briefcase className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-mono block">Experience</span>
-                  <span className="text-xs font-bold text-white">3+ Years</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-mono block">{githubUrl ? "Company" : "Experience"}</span>
+                  <span className="text-xs font-bold text-white">{githubUrl ? company || "Not listed" : "3+ Years"}</span>
                 </div>
               </div>
 
@@ -149,9 +152,9 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
                   <Code2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-mono block">Specialty</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-mono block">{githubUrl ? "Followers" : "Specialty"}</span>
                   <span className="text-xs font-bold text-white truncate max-w-[110px]">
-                    {skills[0] || "Full Stack"}
+                    {githubUrl ? followers ?? "Not listed" : skills[0] || "Full Stack"}
                   </span>
                 </div>
               </div>
@@ -163,20 +166,20 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
                 About & Building Style
               </h3>
               <p className="text-sm text-slate-200 leading-relaxed bg-[#12182b]/60 border border-white/[0.06] rounded-2xl p-4">
-                {about ||
-                  "Fullstack engineer passionate about modern architecture, micro-interactions, and building scalable cloud products with high test coverage."}
+                {about || (githubUrl ? "No GitHub bio provided." :
+                  "Fullstack engineer passionate about modern architecture, micro-interactions, and building scalable cloud products with high test coverage.")}
               </p>
             </div>
 
             {/* Tech Stack & Skills */}
             <div className="space-y-2.5">
               <h3 className="text-xs font-bold text-slate-300 uppercase font-mono tracking-wider">
-                Tech Stack & Core Competencies
+                {githubUrl ? "Repository Languages" : "Tech Stack & Core Competencies"}
               </h3>
               <div className="flex flex-wrap gap-2">
                 {(skills.length > 0
                   ? skills
-                  : ["React", "Node.js", "TypeScript", "PostgreSQL", "Docker", "TailwindCSS"]
+                  : githubUrl ? [] : ["React", "Node.js", "TypeScript", "PostgreSQL", "Docker", "TailwindCSS"]
                 ).map((skill, idx) => (
                   <span
                     key={idx}
@@ -189,6 +192,20 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
               </div>
             </div>
 
+            {githubUrl && projects.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold text-slate-300 uppercase font-mono">Public Projects</h3>
+                <ul className="space-y-1 text-sm">
+                  {projects.map((project) => (
+                    <li key={project.id}>
+                      <a href={project.url} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline">{project.name}</a>
+                      {project.language && <span className="ml-2 text-slate-400">{project.language}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {/* Social / Portfolio Links */}
             <div className="space-y-2.5">
               <h3 className="text-xs font-bold text-slate-300 uppercase font-mono tracking-wider">
@@ -196,7 +213,7 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
               </h3>
               <div className="flex flex-wrap gap-3">
                 <a
-                  href="https://github.com"
+                  href={githubUrl || "https://github.com"}
                   target="_blank"
                   rel="noreferrer"
                   className="px-3.5 py-2 rounded-xl bg-[#12182b] border border-white/[0.08] hover:border-white/20 text-xs font-medium text-slate-300 hover:text-white flex items-center gap-2 transition-colors cursor-pointer"
@@ -205,21 +222,23 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
                   <ExternalLink className="w-3 h-3 text-slate-500" />
                 </a>
 
-                <a
-                  href="https://linkedin.com"
+                {(!githubUrl || portfolioUrl) && <a
+                  href={githubUrl ? portfolioUrl : "https://linkedin.com"}
                   target="_blank"
                   rel="noreferrer"
                   className="px-3.5 py-2 rounded-xl bg-[#12182b] border border-white/[0.08] hover:border-white/20 text-xs font-medium text-slate-300 hover:text-white flex items-center gap-2 transition-colors cursor-pointer"
                 >
-                  <Briefcase className="w-3.5 h-3.5 text-sky-400" /> LinkedIn
+                  <Briefcase className="w-3.5 h-3.5 text-sky-400" /> {githubUrl ? "Portfolio" : "LinkedIn"}
                   <ExternalLink className="w-3 h-3 text-slate-500" />
-                </a>
+                </a>}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Modal Footer Actions */}
+        {!githubUrl && onBlocked && <div className="px-6 pb-3">
+          <MemberSafety key={_id} memberId={_id} onBlocked={() => { onBlocked(_id); onClose(); }} />
+        </div>}
         <div className="p-4 sm:p-5 border-t border-white/[0.08] bg-[#090d16] flex items-center justify-between gap-4">
           <button
             onClick={() => {
@@ -231,7 +250,11 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
             <X className="w-4 h-4" /> Pass Candidate
           </button>
 
-          <button
+          {githubUrl ? (
+            <a href={githubUrl} target="_blank" rel="noreferrer" className="flex-1 py-3 rounded-xl bg-gradient-to-br from-rose-500 to-purple-600 text-white text-xs font-bold flex items-center justify-center gap-2">
+              <ExternalLink className="w-4 h-4" /> Open GitHub Profile
+            </a>
+          ) : <button
             onClick={() => {
               if (onAction) onAction("interested", _id);
               onClose();
@@ -239,7 +262,7 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
             className="flex-1 py-3 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 text-white text-xs font-bold shadow-lg shadow-rose-500/30 hover:scale-[1.02] active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
           >
             <Heart className="w-4 h-4 fill-white" /> Connect with {firstName}
-          </button>
+          </button>}
         </div>
       </div>
     </div>
@@ -247,3 +270,4 @@ const DeveloperDetailModal = ({ developer, isOpen, onClose, onAction }) => {
 };
 
 export default DeveloperDetailModal;
+\n\n\n\n

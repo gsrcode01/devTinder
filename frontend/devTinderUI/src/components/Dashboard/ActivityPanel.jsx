@@ -10,7 +10,6 @@ import {
   Lightbulb,
   ChevronRight,
   Activity,
-  CheckCircle2,
 } from "lucide-react";
 
 const statsData = {
@@ -262,3 +261,4 @@ const ActivityPanel = () => {
 };
 
 export default ActivityPanel;
+\n\n
