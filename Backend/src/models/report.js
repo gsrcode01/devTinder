@@ -10,4 +10,4 @@ const schema = new mongoose.Schema({
 
 schema.index({ status: 1, createdAt: 1 });
 
-module.exports = mongoose.model("Report", schema);\n\n
+module.exports = mongoose.model("Report", schema);

@@ -25,7 +25,8 @@ authRouter.post('/signup', async (req, res) => {
         });
 
         const savedUser = await user.save();
-        await startSession(res, savedUser);\n        res.status(201).json({ data: accountData(savedUser) });
+        await startSession(res, savedUser);
+        res.status(201).json({ data: accountData(savedUser) });
     } catch (err) {
         if (err.code === 11000) return res.status(409).send("Could not register with this email");
         res.status(400).send("Could not create account. Check the submitted fields.");
@@ -46,7 +47,8 @@ authRouter.post('/login', async (req, res) => {
 
         const isPassValid = await user.validatePassword(password);
         if (isPassValid) {
-            await startSession(res, user);\n            res.json({ data: accountData(user) });
+            await startSession(res, user);
+            res.json({ data: accountData(user) });
         } else {
             return res.status(400).send("Invalid credentials");
         }
@@ -77,4 +79,4 @@ authRouter.post("/logout/all", userAuth, async (req, res) => {
     }
 });
 
-module.exports = authRouter;\n\n\n
+module.exports = authRouter;

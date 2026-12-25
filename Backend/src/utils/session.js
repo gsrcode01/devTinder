@@ -40,4 +40,4 @@ function accountData(user) {
     return { _id, firstName, lastName, emailId, photourl, about, skills, age, gender };
 }
 
-module.exports = { startSession, sessionId, clearSession, accountData };\n\n
+module.exports = { startSession, sessionId, clearSession, accountData };

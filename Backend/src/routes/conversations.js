@@ -101,4 +101,4 @@ router.post("/members/:userId/report", userAuth, async (req, res) => {
     }
 });
 
-module.exports = router;\n\n\n
+module.exports = router;

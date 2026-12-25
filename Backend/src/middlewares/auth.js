@@ -17,4 +17,4 @@ async function userAuth(req, res, next) {
     }
 }
 
-module.exports = { userAuth };\n\n
+module.exports = { userAuth };

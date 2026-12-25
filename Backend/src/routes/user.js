@@ -1,4 +1,80 @@
-const express = require("express");\nconst mongoose = require("mongoose");\n\nconst userRouter = express.Router();\nconst { userAuth } = require("../middlewares/auth");\nconst ConnectionRequest = require("../models/connectionRequest");\nconst User = require("../models/user");\nconst { getIndiaDevelopers } = require("../utils/githubDiscovery");\n\nconst USER_SAFE_DATA = "firstName lastName photourl age gender about skills";\n\n// Get all pending received connection requests\nuserRouter.get("/user/requests/received", userAuth, async (req, res) => {\n    try {\n        const loggedInUser = req.user;\n        const connectionRequests = await ConnectionRequest.find({\n            toUserId: loggedInUser._id,\n            status: "interested",\n            "blockedBy.0": { $exists: false },\n        }).populate("fromUserId", USER_SAFE_DATA);\n\n        res.json({\n            message: "Data fetched successfully",\n            data: connectionRequests,\n        });\n    } catch (err) {\n        res.status(400).send("Error: " + err.message);\n    }\n});\n\n// Get all connections of the user\nuserRouter.get("/user/connections", userAuth, async (req, res) => {\n    try {\n        const loggedInUser = req.user;\n\n        const connectionRequests = await ConnectionRequest.find({\n            "blockedBy.0": { $exists: false },\n            $or: [\n                { toUserId: loggedInUser._id, status: "accepted" },\n                { fromUserId: loggedInUser._id, status: "accepted" },\n            ],\n        })\n            .populate("fromUserId", USER_SAFE_DATA)\n            .populate("toUserId", USER_SAFE_DATA);\n\n        const data = connectionRequests.map((row) => {\n            if (row.fromUserId._id.toString() === loggedInUser._id.toString()) {\n                return row.toUserId;\n            }\n            return row.fromUserId;\n        });\n\n        res.json({ data });\n    } catch (err) {\n        res.status(400).json({ message: err.message });\n    }\n});\n\nuserRouter.get("/feed/github", userAuth, async (req, res) => {\n    const page = Number(req.query.page ?? 1);\n    if (!Number.isInteger(page) || page < 1 || page > 100) {\n        return res.status(400).json({ message: "Page must be between 1 and 100." });\n    }\n\n    try {\n        res.json(await getIndiaDevelopers(page));\n    } catch (error) {\n        const rateLimited = error.status === 429;\n        res.status(rateLimited ? 429 : 502).json({\n            message: rateLimited\n                ? "GitHub discovery reached its rate limit. Try again later."\n                : "GitHub discovery is temporarily unavailable.",\n        });\n    }\n});\n\nfunction searchPattern(value) {
+const express = require("express");
+const mongoose = require("mongoose");
+
+const userRouter = express.Router();
+const { userAuth } = require("../middlewares/auth");
+const ConnectionRequest = require("../models/connectionRequest");
+const User = require("../models/user");
+const { getIndiaDevelopers } = require("../utils/githubDiscovery");
+
+const USER_SAFE_DATA = "firstName lastName photourl age gender about skills";
+
+// Get all pending received connection requests
+userRouter.get("/user/requests/received", userAuth, async (req, res) => {
+    try {
+        const loggedInUser = req.user;
+        const connectionRequests = await ConnectionRequest.find({
+            toUserId: loggedInUser._id,
+            status: "interested",
+            "blockedBy.0": { $exists: false },
+        }).populate("fromUserId", USER_SAFE_DATA);
+
+        res.json({
+            message: "Data fetched successfully",
+            data: connectionRequests,
+        });
+    } catch (err) {
+        res.status(400).send("Error: " + err.message);
+    }
+});
+
+// Get all connections of the user
+userRouter.get("/user/connections", userAuth, async (req, res) => {
+    try {
+        const loggedInUser = req.user;
+
+        const connectionRequests = await ConnectionRequest.find({
+            "blockedBy.0": { $exists: false },
+            $or: [
+                { toUserId: loggedInUser._id, status: "accepted" },
+                { fromUserId: loggedInUser._id, status: "accepted" },
+            ],
+        })
+            .populate("fromUserId", USER_SAFE_DATA)
+            .populate("toUserId", USER_SAFE_DATA);
+
+        const data = connectionRequests.map((row) => {
+            if (row.fromUserId._id.toString() === loggedInUser._id.toString()) {
+                return row.toUserId;
+            }
+            return row.fromUserId;
+        });
+
+        res.json({ data });
+    } catch (err) {
+        res.status(400).json({ message: err.message });
+    }
+});
+
+userRouter.get("/feed/github", userAuth, async (req, res) => {
+    const page = Number(req.query.page ?? 1);
+    if (!Number.isInteger(page) || page < 1 || page > 100) {
+        return res.status(400).json({ message: "Page must be between 1 and 100." });
+    }
+
+    try {
+        res.json(await getIndiaDevelopers(page));
+    } catch (error) {
+        const rateLimited = error.status === 429;
+        res.status(rateLimited ? 429 : 502).json({
+            message: rateLimited
+                ? "GitHub discovery reached its rate limit. Try again later."
+                : "GitHub discovery is temporarily unavailable.",
+        });
+    }
+});
+
+function searchPattern(value) {
     return new RegExp(value.trim().slice(0, 80).replace(/[.*+?^$(){}|[\]\\]/g, "\\$&"), "i");
 }
 
@@ -49,4 +125,4 @@ userRouter.get("/feed", userAuth, async (req, res) => {
     }
 });
 
-module.exports = userRouter;\n\n\n
+module.exports = userRouter;

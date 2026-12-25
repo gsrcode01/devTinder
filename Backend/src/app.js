@@ -42,7 +42,8 @@ const userRouter = require("./routes/user");
 app.use("/", authRouter);
 app.use("/", profileRouter);
 app.use("/", requestRouter);
-app.use("/", userRouter);\napp.use("/", require("./routes/conversations"));
+app.use("/", userRouter);
+app.use("/", require("./routes/conversations"));
 
 const PORT = process.env.PORT || 3000;
 
@@ -76,5 +77,5 @@ async function start() {
   }
 }
 
-if (require.main === module) start();\nmodule.exports = app;
-\n\n\n\n
+if (require.main === module) start();
+module.exports = app;
