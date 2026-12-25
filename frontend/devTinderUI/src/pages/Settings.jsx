@@ -6,7 +6,8 @@ import { removeUser } from "../utils/userSlice";
 import TopHeader from "../components/Dashboard/TopHeader";
 import Sidebar from "../components/Dashboard/Sidebar";
 import {
-  Shield,\n  Sliders,
+  Shield,
+  Sliders,
   KeyRound,
   Trash2,
   LogOut,
@@ -70,7 +71,8 @@ const Settings = () => {
       await api.post("/logout/all", {});
       dispatch(removeUser());
       navigate("/login");
-    } catch {\n      setMessage({ type: "error", text: "Could not sign out all devices. Try again." });
+    } catch {
+      setMessage({ type: "error", text: "Could not sign out all devices. Try again." });
     }
   };
 
@@ -295,4 +297,3 @@ const Settings = () => {
 };
 
 export default Settings;
-\n\n\n\n\n\n\n

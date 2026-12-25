@@ -237,4 +237,3 @@ const Premium = () => {
 };
 
 export default Premium;
-\n\n\n\n

@@ -18,7 +18,8 @@ const DiscoveryFeed = ({ source, setSource }) => {
   const request = useRef(null);
   const [feed, setFeed] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(0);\n  const [cursor, setCursor] = useState(null);
+  const [page, setPage] = useState(0);
+  const [cursor, setCursor] = useState(null);
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -50,7 +51,8 @@ const DiscoveryFeed = ({ source, setSource }) => {
         return [...current, ...data.data.filter((profile) => !existingIds.has(profile._id))];
       });
       setPage(pageNum);
-      setCursor(data.nextCursor ?? null);\n      setHasMore(source === "github" ? data.hasMore : Boolean(data.nextCursor));
+      setCursor(data.nextCursor ?? null);
+      setHasMore(source === "github" ? data.hasMore : Boolean(data.nextCursor));
     } catch (err) {
       if (!controller.signal.aborted) {
         setError(err.response?.data?.message || "Could not load developers. Try again.");
@@ -58,7 +60,8 @@ const DiscoveryFeed = ({ source, setSource }) => {
     } finally {
       if (!controller.signal.aborted) {
         request.current = null;
-        setLoadedQuery(queryKey);\n        setLoading(false);
+        setLoadedQuery(queryKey);
+        setLoading(false);
       }
     }
   }, [source, searchQuery, filters.role, skillQuery, queryKey]);
@@ -66,7 +69,8 @@ const DiscoveryFeed = ({ source, setSource }) => {
   useEffect(() => {
     const timer = user?._id && setTimeout(() => getFeed(), source === "members" ? 200 : 0);
     return () => {
-      clearTimeout(timer);\n      request.current?.abort();
+      clearTimeout(timer);
+      request.current?.abort();
       request.current = null;
     };
   }, [user?._id, getFeed, source]);
@@ -206,7 +210,8 @@ const DiscoveryFeed = ({ source, setSource }) => {
             {/* 3D Stack Swipe Deck with Continuous Infinite Pagination & Detail Modal */}
             <SwipeDeck
               profiles={showingCurrentQuery ? feed : []}
-              onAction={handleAction}\n              onBlocked={(id) => setFeed((current) => current.filter((member) => member._id !== id))}
+              onAction={handleAction}
+              onBlocked={(id) => setFeed((current) => current.filter((member) => member._id !== id))}
               onLoadMore={source === "members" ? loadMoreFeed : undefined}
               onRefresh={() => getFeed(1)}
               loading={loading || !showingCurrentQuery}
@@ -230,4 +235,3 @@ const DiscoveryFeed = ({ source, setSource }) => {
 };
 
 export default Feed;
-\n\n\n\n\n

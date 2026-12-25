@@ -182,4 +182,3 @@ const TopHeader = ({ searchQuery, setSearchQuery }) => {
 };
 
 export default TopHeader;
-\n\n\n\n\n\n

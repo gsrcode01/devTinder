@@ -247,7 +247,8 @@ const SwipeDeck = ({ profiles = [], onAction, onBlocked, onLoadMore, onRefresh, 
         developer={selectedDeveloper}
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        onBlocked={onBlocked}\n        onAction={(status) => {
+        onBlocked={onBlocked}
+        onAction={(status) => {
           handleSwipe(status === "interested" ? "like" : "pass");
           setModalOpen(false);
         }}
@@ -257,4 +258,3 @@ const SwipeDeck = ({ profiles = [], onAction, onBlocked, onLoadMore, onRefresh, 
 };
 
 export default SwipeDeck;
-\n\n\n

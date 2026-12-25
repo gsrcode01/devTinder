@@ -50,7 +50,8 @@ const Connections = () => {
         <Sidebar />
 
         {/* Center Content - Scrolls internally */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto h-full max-w-6xl">\n          {loadError && <p role="alert" className="mb-4">Could not load connections.{" "}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto h-full max-w-6xl">
+          {loadError && <p role="alert" className="mb-4">Could not load connections.{" "}
             <button type="button" className="underline" onClick={() => {
               setLoadError(false);
               setLoading(true);
@@ -207,4 +208,3 @@ const Connections = () => {
 };
 
 export default Connections;
-\n\n\n

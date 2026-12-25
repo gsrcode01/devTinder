@@ -363,4 +363,3 @@ const DevTinderLogo = ({
 };
 
 export default DevTinderLogo;
-\n\n

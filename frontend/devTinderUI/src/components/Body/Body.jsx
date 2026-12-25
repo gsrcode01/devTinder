@@ -48,7 +48,8 @@ const Body = () => {
   if (user && isLogin) {
     return <Navigate to={location.state?.from || "/"} replace />;
   }
-\n  return (
+
+  return (
     <div className="flex flex-col min-h-screen bg-[#070913] text-slate-100 relative overflow-x-hidden selection:bg-rose-500 selection:text-white">
       {/* Ambient background glow effects */}
       <div className="fixed top-0 left-1/4 w-96 h-96 bg-rose-600/10 rounded-full blur-[120px] pointer-events-none"></div>
@@ -62,4 +63,4 @@ const Body = () => {
   );
 };
 
-export default Body;\n\n
+export default Body;

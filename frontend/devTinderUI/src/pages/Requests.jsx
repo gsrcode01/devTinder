@@ -67,7 +67,8 @@ const Requests = () => {
         <Sidebar />
 
         {/* Center Content - Scrolls internally */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto h-full max-w-5xl">\n          {loadError && <p role="alert" className="mb-4">Could not load requests.{" "}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto h-full max-w-5xl">
+          {loadError && <p role="alert" className="mb-4">Could not load requests.{" "}
             <button type="button" className="underline" onClick={() => {
               setLoadError(false);
               setLoading(true);
@@ -207,4 +208,3 @@ const Requests = () => {
 };
 
 export default Requests;
-\n\n\n
