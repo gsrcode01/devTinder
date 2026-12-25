@@ -13,7 +13,8 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "node --test",\n    "migrate:relationships": "node src/scripts/migrateRelationships.js",
+    "test": "node --test",
+    "migrate:relationships": "node src/scripts/migrateRelationships.js",
     "start": "node src/app.js",
     "dev": "nodemon src/app.js"
   },
@@ -30,4 +31,3 @@
     "nodemon": "^3.1.14"
   }
 }
-\n\n

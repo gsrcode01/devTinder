@@ -36,4 +36,4 @@ test("relationship migration archives duplicates and can be rerun", async (t) =>
     await assert.rejects(rows.insertOne({
         pairKey: kept.pairKey, fromUserId: alice, toUserId: bob, status: "ignored",
     }), { code: 11000 });
-});\n\n
+});

@@ -160,4 +160,4 @@ test("members can connect, with cookie sessions and authorization enforced", asy
     await login(newPassword);
     assert.equal((await bob.client.request("/logout/all", { method: "POST" })).status, 204);
     assert.equal((await second.request("/profile/view")).status, 401);
-});\n\n\n
+});
