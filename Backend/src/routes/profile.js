@@ -6,7 +6,10 @@ const bcrypt = require("bcrypt");
 const { accountData } = require("../utils/session");
 const validator = require("validator");
 
-profileRouter.get("/profile/view", userAuth, async (req, res) => {
+profileRouter.get("/profile/view", (req, res, next) => {
+    res.set("X-DevTinder-Session", "1");
+    next();
+}, userAuth, async (req, res) => {
     try {
         const user = req.user;
         res.json({ data: accountData(user) });

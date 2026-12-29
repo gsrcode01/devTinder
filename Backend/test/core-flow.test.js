@@ -65,7 +65,10 @@ test("members can connect, with cookie sessions and authorization enforced", asy
         return { client, id: payload.data._id, firstName };
     }
     const guest = browser();
-    assert.equal((await guest.request("/profile/view")).status, 401);
+    const signedOut = await guest.request("/profile/view");
+    assert.equal(signedOut.status, 401);
+    assert.equal(signedOut.headers.get("x-devtinder-session"), "1");
+    assert.match(signedOut.headers.get("access-control-expose-headers"), /X-DevTinder-Session/i);
     const alice = await signup("Alice");
     const charlie = await signup("Charlie");
     const bob = await signup("Bobby");
@@ -75,6 +78,7 @@ test("members can connect, with cookie sessions and authorization enforced", asy
     });
     assert.equal(edit.status, 200);
     const restored = await bob.client.request("/profile/view");
+    assert.equal(restored.headers.get("x-devtinder-session"), "1");
     assert.deepEqual((await restored.json()).data.skills, ["Rust"]);
     assert.equal((await bob.client.request("/feed", { headers: { Origin: "https://untrusted.example" } })).status, 403);
     assert.equal((await bob.client.request("/profile/edit", {

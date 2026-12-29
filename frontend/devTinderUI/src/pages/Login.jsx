@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import api from "../utils/api";
+import { readSession } from "../utils/session";
 import { addUser } from "../utils/userSlice";
 import { Lock, Mail, User, Eye, EyeOff, ArrowRight, Sparkles, MapPin, CheckCircle2 } from "lucide-react";
 import DevTinderLogo from "../components/common/DevTinderLogo";
@@ -367,20 +368,22 @@ const Login = () => {
 
     try {
       if (isLoginForm) {
-        const res = await api.post("/login", { emailId, password });
-        dispatch(addUser(res.data?.data));
+        await api.post("/login", { emailId, password });
       } else {
-        const res = await api.post("/signup", {
-          firstName,
-          lastName,
-          emailId,
-          password,
-        });
-        dispatch(addUser(res.data?.data));
+        await api.post("/signup", { firstName, lastName, emailId, password });
       }
+
+      const account = await readSession();
+      if (!account) {
+        if (!isLoginForm) setIsLoginForm(true);
+        throw new Error(isLoginForm
+          ? "Your browser could not keep the session cookie. Allow cookies for this site and try again."
+          : "Your account was created, but the browser could not keep the session cookie. Allow cookies for this site, then sign in.");
+      }
+      dispatch(addUser(account));
     } catch (err) {
       setError(
-        typeof err.response?.data === "string" ? err.response.data :
+        typeof err.response?.data === "string" && !err.response?.headers?.["content-type"]?.includes("text/html") ? err.response.data :
         err.response?.data?.message ||
         err.message ||
         "Authentication failed. Please check credentials."

@@ -15,6 +15,7 @@ app.use(
       callback(null, !origin || allowedOrigins.includes(origin));
     },
     credentials: true,
+    exposedHeaders: ["X-DevTinder-Session"],
     methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "X-DevTinder-Request"],
   })

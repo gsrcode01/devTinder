@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import api from "../../utils/api";
+import { readSession } from "../../utils/session";
 import { addUser } from "../../utils/userSlice";
 
 const Body = () => {
@@ -15,14 +15,14 @@ const Body = () => {
   useEffect(() => {
     if (user) return;
     const controller = new AbortController();
-    api.get("/profile/view", { signal: controller.signal })
-      .then(({ data }) => {
-        if (!controller.signal.aborted) dispatch(addUser(data.data));
+    readSession({ signal: controller.signal })
+      .then((account) => {
+        if (controller.signal.aborted) return;
+        if (account) dispatch(addUser(account));
+        else setSession("guest");
       })
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          setSession(error.response?.status === 401 ? "guest" : "error");
-        }
+      .catch(() => {
+        if (!controller.signal.aborted) setSession("error");
       });
 
     return () => controller.abort();
